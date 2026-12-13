@@ -50,8 +50,11 @@ jobs:
       - name: Summarize errors and warnings
         if: always()
         run: |
-          echo "### Errors" >> "$GITHUB_STEP_SUMMARY"
-          grep -E "^/.*: error: " build.log | sort -u | sed 's|^.*/EyeInTheSkyPad/EyeInTheSkyPad/|EyeInTheSkyPad/|' >> "$GITHUB_STEP_SUMMARY" || echo "None" >> "$GITHUB_STEP_SUMMARY"
-          echo "### App warnings" >> "$GITHUB_STEP_SUMMARY"
-          grep -E "^/.*/EyeInTheSkyPad/EyeInTheSkyPad/.*: warning: " build.log | sort -u | sed 's|^.*/EyeInTheSkyPad/EyeInTheSkyPad/|EyeInTheSkyPad/|' >> "$GITHUB_STEP_SUMMARY" || echo "None" >> "$GITHUB_STEP_SUMMARY"
+          strip() { sed "s|^$GITHUB_WORKSPACE/||"; }
+          {
+            echo "### Errors"
+            grep -E ": error: " build.log | sort -u | strip || echo "None"
+            echo "### App warnings"
+            grep -E "^$GITHUB_WORKSPACE/EyeInTheSkyPad/.*: warning: " build.log | sort -u | strip || echo "None"
+          } >> "$GITHUB_STEP_SUMMARY"
           echo "=== ERRORS ==="; grep -E ": error: " build.log | sort -u || true
